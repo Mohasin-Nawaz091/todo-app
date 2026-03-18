@@ -9,8 +9,10 @@ import 'dart:convert';
 
 // Notification Service
 class NotificationService {
-  static final NotificationService _notificationService = NotificationService._internal();
-  static final FlutterLocalNotificationsPlugin _notificationsPlugin = FlutterLocalNotificationsPlugin();
+  static final NotificationService _notificationService =
+      NotificationService._internal();
+  static final FlutterLocalNotificationsPlugin _notificationsPlugin =
+      FlutterLocalNotificationsPlugin();
 
   factory NotificationService() {
     return _notificationService;
@@ -31,10 +33,11 @@ class NotificationService {
     await _notificationsPlugin.initialize(settings: initSettings);
   }
 
-  Future<void> scheduleNotification(int id, String title, String body, DateTime? dueDate) async {
+  Future<void> scheduleNotification(
+      int id, String title, String body, DateTime? dueDate) async {
     if (dueDate == null) return;
 
-    final androidDetails = AndroidNotificationDetails(
+    const androidDetails = AndroidNotificationDetails(
       'todo_channel',
       'Todo Notifications',
       channelDescription: 'Todo task reminders',
@@ -42,13 +45,13 @@ class NotificationService {
       priority: Priority.high,
     );
 
-    final iOSDetails = const DarwinNotificationDetails(
+    const iOSDetails = DarwinNotificationDetails(
       presentAlert: true,
       presentBadge: true,
       presentSound: true,
     );
 
-    final notificationDetails = NotificationDetails(
+    const notificationDetails = NotificationDetails(
       android: androidDetails,
       iOS: iOSDetails,
     );
@@ -80,7 +83,7 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  
+
   runApp(const TodoApp());
 }
 
@@ -206,7 +209,8 @@ class _SplashScreenState extends State<SplashScreen>
           PageRouteBuilder(
             pageBuilder: (context, animation, secondaryAnimation) =>
                 const HomeScreen(),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
               return FadeTransition(opacity: animation, child: child);
             },
             transitionDuration: const Duration(milliseconds: 500),
@@ -250,7 +254,7 @@ class _SplashScreenState extends State<SplashScreen>
                       Container(
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withValues(alpha: 0.2),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
@@ -274,7 +278,7 @@ class _SplashScreenState extends State<SplashScreen>
                         'Stay Organized',
                         style: TextStyle(
                           fontSize: 18,
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                           fontWeight: FontWeight.w300,
                         ),
                       ),
@@ -393,7 +397,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _scheduleAllNotifications() async {
     // Clear all existing notifications
     await NotificationService().cancelAllNotifications();
-    
+
     // Reschedule notifications for all todos with due dates
     for (var todo in _todos) {
       if (todo.dueDate != null && !todo.completed) {
@@ -442,9 +446,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showTodoDialog({Todo? todo, String initialText = ''}) {
-    final textController = TextEditingController(text: todo?.text ?? initialText);
+    final textController =
+        TextEditingController(text: todo?.text ?? initialText);
     final notesController = TextEditingController(text: todo?.notes ?? '');
-    final categoryController = TextEditingController(text: todo?.category ?? '');
+    final categoryController =
+        TextEditingController(text: todo?.category ?? '');
     DateTime? selectedDate = todo?.dueDate;
     TodoPriority selectedPriority = todo?.priority ?? TodoPriority.none;
 
@@ -492,9 +498,11 @@ class _HomeScreenState extends State<HomeScreen> {
                             context: context,
                             initialDate: selectedDate ?? DateTime.now(),
                             firstDate: DateTime.now(),
-                            lastDate: DateTime.now().add(const Duration(days: 365)),
+                            lastDate:
+                                DateTime.now().add(const Duration(days: 365)),
                           );
                           if (date != null) {
+                            if (!context.mounted) return;
                             final time = await showTimePicker(
                               context: context,
                               initialTime: TimeOfDay.fromDateTime(
@@ -518,7 +526,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         label: Text(
                           selectedDate == null
                               ? 'Set Due Date'
-                              : DateFormat('MMM dd, yyyy HH:mm').format(selectedDate!),
+                              : DateFormat('MMM dd, yyyy HH:mm')
+                                  .format(selectedDate!),
                         ),
                       ),
                     ),
@@ -535,7 +544,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<TodoPriority>(
-                  value: selectedPriority,
+                  initialValue: selectedPriority,
                   decoration: const InputDecoration(
                     labelText: 'Priority',
                     border: OutlineInputBorder(),
@@ -584,7 +593,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           : notesController.text.trim(),
                     ));
                   });
-                  
+
                   // Schedule notification if due date is set
                   if (selectedDate != null) {
                     final newTodoId = _todos.last.id;
@@ -598,7 +607,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 } else {
                   // Cancel old notification
                   await NotificationService().cancelNotification(todo.id);
-                  
+
                   setState(() {
                     _todos = _todos.map((t) {
                       if (t.id == todo.id) {
@@ -617,7 +626,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       return t;
                     }).toList();
                   });
-                  
+
                   // Schedule new notification if due date is set
                   if (selectedDate != null) {
                     await NotificationService().scheduleNotification(
@@ -629,6 +638,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   }
                 }
                 _saveTodos();
+                if (!context.mounted) return;
                 Navigator.pop(context);
               },
               child: Text(todo == null ? 'Add' : 'Save'),
@@ -684,7 +694,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _deleteTodo(int id) {
     // Cancel notification before deleting
     NotificationService().cancelNotification(id);
-    
+
     setState(() {
       _todos.removeWhere((todo) => todo.id == id);
     });
@@ -696,7 +706,7 @@ class _HomeScreenState extends State<HomeScreen> {
     for (var todo in _todos.where((t) => t.completed)) {
       NotificationService().cancelNotification(todo.id);
     }
-    
+
     setState(() {
       _todos.removeWhere((todo) => todo.completed);
     });
@@ -710,8 +720,12 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_searchQuery.isNotEmpty) {
       filtered = filtered.where((todo) {
         return todo.text.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-            (todo.category?.toLowerCase().contains(_searchQuery.toLowerCase()) ?? false) ||
-            (todo.notes?.toLowerCase().contains(_searchQuery.toLowerCase()) ?? false);
+            (todo.category
+                    ?.toLowerCase()
+                    .contains(_searchQuery.toLowerCase()) ??
+                false) ||
+            (todo.notes?.toLowerCase().contains(_searchQuery.toLowerCase()) ??
+                false);
       }).toList();
     }
 
@@ -783,7 +797,8 @@ class _HomeScreenState extends State<HomeScreen> {
               // Search Bar
               if (_isSearching)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   child: Row(
                     children: [
                       Expanded(
@@ -831,7 +846,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
+                        color: Colors.black.withValues(alpha: 0.2),
                         blurRadius: 20,
                         offset: const Offset(0, -5),
                       ),
@@ -920,7 +935,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             Text(
                               '$activeCount ${activeCount == 1 ? 'item' : 'items'} left',
                               style: TextStyle(
-                                color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                                color: isDark
+                                    ? Colors.grey.shade400
+                                    : Colors.grey.shade600,
                                 fontSize: 14,
                               ),
                             ),
@@ -943,7 +960,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             ? _buildEmptyState()
                             : ListView.builder(
                                 itemCount: filteredTodos.length,
-                                padding: const EdgeInsets.symmetric(vertical: 8),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 8),
                                 itemBuilder: (context, index) {
                                   final todo = filteredTodos[index];
                                   return _TodoItem(
@@ -983,7 +1001,9 @@ class _HomeScreenState extends State<HomeScreen> {
       selectedColor: Colors.purple.shade400,
       checkmarkColor: Colors.white,
       labelStyle: TextStyle(
-        color: isActive ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
+        color: isActive
+            ? Colors.white
+            : (isDark ? Colors.white70 : Colors.black87),
         fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
       ),
     );
@@ -1016,7 +1036,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Icon(
             Icons.task_alt,
             size: 80,
-            color: Colors.grey.withOpacity(0.3),
+            color: Colors.grey.withValues(alpha: 0.3),
           ),
           const SizedBox(height: 20),
           Text(
@@ -1124,9 +1144,12 @@ class _TodoItem extends StatelessWidget {
                 const SizedBox(height: 4),
                 Chip(
                   label: Text(todo.category!),
-                  backgroundColor: isDark ? Colors.purple.shade900 : Colors.purple.shade100,
+                  backgroundColor:
+                      isDark ? Colors.purple.shade900 : Colors.purple.shade100,
                   labelStyle: TextStyle(
-                    color: isDark ? Colors.purple.shade200 : Colors.purple.shade700,
+                    color: isDark
+                        ? Colors.purple.shade200
+                        : Colors.purple.shade700,
                     fontSize: 12,
                   ),
                   padding: EdgeInsets.zero,
@@ -1142,7 +1165,9 @@ class _TodoItem extends StatelessWidget {
                       size: 14,
                       color: isOverdue && !todo.completed
                           ? Colors.red
-                          : isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                          : isDark
+                              ? Colors.grey.shade400
+                              : Colors.grey.shade600,
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -1151,7 +1176,9 @@ class _TodoItem extends StatelessWidget {
                         fontSize: 12,
                         color: isOverdue && !todo.completed
                             ? Colors.red
-                            : isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                            : isDark
+                                ? Colors.grey.shade400
+                                : Colors.grey.shade600,
                         fontWeight: isOverdue && !todo.completed
                             ? FontWeight.bold
                             : FontWeight.normal,
@@ -1208,7 +1235,7 @@ class _TodoItem extends StatelessWidget {
             ],
           ),
           trailing: todo.priority == TodoPriority.high && !todo.completed
-              ? Icon(
+              ? const Icon(
                   Icons.priority_high,
                   color: Colors.red,
                   size: 20,
@@ -1253,6 +1280,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
     });
     widget.onThemeChanged(value);
     // Restart app to apply theme
+    if (!mounted) return;
     Navigator.pop(context);
     // Note: In a real app, you'd use a state management solution
     // to update the theme without restarting
